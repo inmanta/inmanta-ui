@@ -30,7 +30,8 @@ from tornado.httpclient import AsyncHTTPClient, HTTPClientError, HTTPRequest
 
 import nacl.pwhash
 from inmanta import data
-from inmanta.data.model import AuthMethod
+from inmanta.config import Config
+from inmanta.dto.auth import AuthMethod
 from inmanta.server import config
 from inmanta.server.bootloader import InmantaBootloader
 from inmanta_ui import ui
@@ -69,7 +70,7 @@ async def test_web_console_handler(server, inmanta_ui_config):
 
 @pytest.fixture
 def inmanta_ui_config_with_auth_enabled(inmanta_ui_config):
-    config.Config.set("server", "auth", "True")
+    Config.set("server", "auth", "True")
 
 
 @pytest.mark.asyncio
@@ -263,11 +264,11 @@ async def test_oidc_config(inmanta_ui_config, oidc_config, expected_assertions, 
     OIDC provider (oidc_authority set) and the legacy Keycloak provider
     (oidc_authority not set).
     """
-    config.Config.set("server", "auth", "True")
-    config.Config.set("server", "auth_method", "oidc")
+    Config.set("server", "auth", "True")
+    Config.set("server", "auth_method", "oidc")
     for key, value in oidc_config.items():
         section, option = key.split(".", 1)
-        config.Config.set(section, option, value)
+        Config.set(section, option, value)
 
     async with _start_server():
         base_url = f"http://127.0.0.1:{config.server_bind_port.get()}/console/config.js"
@@ -287,17 +288,17 @@ async def test_oidc_config(inmanta_ui_config, oidc_config, expected_assertions, 
 
 def _configure_local_fallback(auth_method: str, *, local_fallback: bool) -> None:
     """Configure oidc/jwt auth with a real signing config and the local-fallback setting."""
-    config.Config.set("server", "auth", "True")
-    config.Config.set("server", "auth_method", auth_method)
-    config.Config.set("web-ui", "oidc_authority", "https://idp.example.com/")
-    config.Config.set("web-ui", "oidc_client_id", "cid")
-    config.Config.set("web-ui", "oidc_local_fallback", "true" if local_fallback else "false")
-    config.Config.set("auth_jwt_default", "algorithm", "HS256")
-    config.Config.set("auth_jwt_default", "sign", "true")
-    config.Config.set("auth_jwt_default", "client_types", "api")
-    config.Config.set("auth_jwt_default", "key", "eciwliGyqECVmXtIkNpfVrtBLutZiITZKSKYhogeHMM")
-    config.Config.set("auth_jwt_default", "issuer", "https://localhost:8888/")
-    config.Config.set("auth_jwt_default", "audience", "https://localhost:8888/")
+    Config.set("server", "auth", "True")
+    Config.set("server", "auth_method", auth_method)
+    Config.set("web-ui", "oidc_authority", "https://idp.example.com/")
+    Config.set("web-ui", "oidc_client_id", "cid")
+    Config.set("web-ui", "oidc_local_fallback", "true" if local_fallback else "false")
+    Config.set("auth_jwt_default", "algorithm", "HS256")
+    Config.set("auth_jwt_default", "sign", "true")
+    Config.set("auth_jwt_default", "client_types", "api")
+    Config.set("auth_jwt_default", "key", "eciwliGyqECVmXtIkNpfVrtBLutZiITZKSKYhogeHMM")
+    Config.set("auth_jwt_default", "issuer", "https://localhost:8888/")
+    Config.set("auth_jwt_default", "audience", "https://localhost:8888/")
 
 
 async def _insert_database_user(username: str = "breakglass") -> None:
