@@ -1,0 +1,4 @@
+---
+description: "Import inmanta-core names from the module that defines them."
+change-type: patch
+destination-branches: [master, iso9]
